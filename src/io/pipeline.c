@@ -67,7 +67,9 @@ static void close_pair(int p[2])
 
 int ms_run_pipeline(struct ms_pipeline *pl)
 {
-    int pipes[MS_MAX_PIPE > 1 ? MS_MAX_PIPE - 1 : 1][2];
+    /* One row per stage: the loop resets pipes[i] for every stage, including
+     * the last, which never gets a pipe of its own. */
+    int pipes[MS_MAX_PIPE][2];
     int n = pl->ncmds;
     int prev_in = -1;          /* read end of the previous stage's pipe */
     int i, status = 0, failed = 0;
