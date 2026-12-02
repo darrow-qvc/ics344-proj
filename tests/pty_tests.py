@@ -75,9 +75,10 @@ class Shell:
                 continue
             try:
                 with open("/proc/%s/stat" % d) as f:
-                    fields = f.read().split()
-                if int(fields[3]) == self.pid:
-                    kids.append((int(d), fields[2]))
+                    # comm (field 2) may contain spaces; parse after its ')'
+                    fields = f.read().rsplit(")", 1)[1].split()
+                if int(fields[1]) == self.pid:
+                    kids.append((int(d), fields[0]))
             except OSError:
                 pass
         return kids
@@ -99,7 +100,7 @@ class Shell:
 
 def proc_state(pid):
     with open("/proc/%d/stat" % pid) as f:
-        return f.read().split()[2]
+        return f.read().rsplit(")", 1)[1].split()[0]
 
 
 tests = []
