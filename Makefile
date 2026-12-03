@@ -49,9 +49,15 @@ $(BUILD)/%.o: %.c include/minish.h
 SAN ?= 1
 ifeq ($(SAN),1)
 SANFLAGS := -fsanitize=address,undefined -fno-omit-frame-pointer
+# 32-bit ARM (e.g. Raspberry Pi 1/Zero) has no native 64-bit atomics; libasan needs libatomic.
+ifneq ($(filter armv6l armv7l,$(shell uname -m)),)
+SANLIBS := -latomic
 endif
+endif
+# On Raspberry Pi OS, run the debug binary with ASAN_OPTIONS=verify_asan_link_order=0
+# (the OS preloads libarmmem ahead of the ASan runtime).
 debug:
-	$(MAKE) BUILD=build-debug OPT="-O0 -g3 $(SANFLAGS)" LDOPT="$(SANFLAGS)" build-debug/minish
+	$(MAKE) BUILD=build-debug OPT="-O0 -g3 $(SANFLAGS)" LDOPT="$(SANFLAGS) $(SANLIBS)" build-debug/minish
 
 # GCC static analyzer pass over every source file (no binary produced).
 analyze:
